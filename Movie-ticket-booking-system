@@ -1,0 +1,140 @@
+# Movie Ticket Booking System
+
+# Movie data
+movies = {
+    3001: {"title": "The Conjuring: Last Rites", "price": 15.00, "seats": 45},
+    3002: {"title": "Demon Slayer", "price": 12.00, "seats": 35},
+    3003: {"title": "Bebefinn Sing-Along Movie", "price": 14.00, "seats": 20},
+    3004: {"title": "Gayong", "price": 10.00, "seats": 0},
+    3005: {"title": "Superman", "price": 8.00, "seats": 15}
+}
+
+# To track user purchases during session
+purchased_tickets = {}
+total_amount = 0.0
+
+
+def view_movies():
+    """Display available movies"""
+    print("\n{:<8} {:<30} {:<12} {:<12}".format("ID", "Movie Title", "Price (RM)", "Seats"))
+    print("-" * 65)
+    for movie_id, details in movies.items():
+        print("{:<8} {:<30} {:<12.2f} {:<12}".format(
+            movie_id, details["title"], details["price"], details["seats"]
+        ))
+
+
+def book_tickets():
+    """Book movie tickets"""
+    global total_amount
+
+    while True:
+        view_movies()
+        try:
+            movie_id = int(input("\nEnter Movie ID to book: "))
+            if movie_id not in movies:
+                print("❌ Invalid Movie ID.")
+                continue
+
+            num_tickets = int(input("Enter number of tickets: "))
+            if num_tickets <= 0:
+                print("❌ Please enter a positive number.")
+                continue
+
+            available = movies[movie_id]["seats"]
+
+            if num_tickets > available:
+                print(f"❌ Only {available} seat(s) available for this movie.")
+            else:
+                movies[movie_id]["seats"] -= num_tickets
+                cost = movies[movie_id]["price"] * num_tickets
+                total_amount += cost
+
+                # Track purchase
+                purchased_tickets[movie_id] = purchased_tickets.get(movie_id, 0) + num_tickets
+
+                print(f"✅ Successfully booked {num_tickets} ticket(s) for '{movies[movie_id]['title']}'.")
+                print(f"💰 Total Price: RM{cost:.2f}")
+
+            more = input("\nDo you want to book more tickets? (yes/no): ").strip().lower()
+            if more != "yes":
+                break
+
+        except ValueError:
+            print("❌ Invalid input. Please enter numbers only.")
+
+
+def cancel_tickets():
+    """Cancel previously purchased tickets"""
+    global total_amount
+
+    if not purchased_tickets:
+        print("\n⚠️ You have not purchased any tickets yet.")
+        return
+
+    view_movies()
+    try:
+        movie_id = int(input("\nEnter Movie ID to cancel tickets: "))
+        if movie_id not in movies:
+            print("❌ Invalid Movie ID.")
+            return
+
+        if movie_id not in purchased_tickets or purchased_tickets[movie_id] == 0:
+            print("⚠️ You have not purchased tickets for this movie.")
+            return
+
+        num_tickets = int(input("Enter number of tickets to cancel: "))
+        if num_tickets <= 0:
+            print("❌ Please enter a positive number.")
+            return
+
+        if num_tickets > purchased_tickets[movie_id]:
+            print(f"⚠️ You only purchased {purchased_tickets[movie_id]} ticket(s) for this movie.")
+            return
+
+        # Update records
+        movies[movie_id]["seats"] += num_tickets
+        refund = movies[movie_id]["price"] * num_tickets
+        total_amount -= refund
+        purchased_tickets[movie_id] -= num_tickets
+
+        print(f"✅ Successfully cancelled {num_tickets} ticket(s) for '{movies[movie_id]['title']}'.")
+        print(f"💵 Refund Amount: RM{refund:.2f}")
+
+    except ValueError:
+        print("❌ Invalid input. Please enter numbers only.")
+
+
+def main():
+    """Main program loop"""
+    print("🎟️ Welcome to the Movie Ticket Booking System 🎥")
+
+    while True:
+        print("\n===== MENU =====")
+        print("1. View Available Movies")
+        print("2. Book Tickets")
+        print("3. Cancel Tickets")
+        print("4. Exit")
+
+        choice = input("Enter your choice (1-4): ").strip()
+
+        if choice == "1":
+            view_movies()
+        elif choice == "2":
+            book_tickets()
+        elif choice == "3":
+            cancel_tickets()
+        elif choice == "4":
+            print("\n==============================")
+            print(f"💰 Total Amount for Tickets Purchased: RM{total_amount:.2f}")
+            print("🙏 Thank you for using the Movie Ticket Booking System.")
+            print("🎬 Enjoy your movie! Goodbye!")
+            print("==============================")
+            break
+        else:
+            print("❌ Invalid choice. Please enter 1-4.")
+
+
+# Run the program
+if __name__ == "__main__":
+    main()
